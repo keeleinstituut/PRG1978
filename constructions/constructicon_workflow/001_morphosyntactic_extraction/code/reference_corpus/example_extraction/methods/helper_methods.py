@@ -1,7 +1,21 @@
 #!/usr/bin/env python3
 
-from data_helpers.tagmap import TAG_MAP
+
+import os
+from estnltk_core.converters.json_importer import json_to_text
 from estnltk.taggers import VabamorfDisambiguator
+
+from methods.tagmap import TAG_MAP
+
+
+def read_texts_from_json(file_path: str) -> list:
+    """
+    Read and convert all json files in folder to EstNLTK Text-objects.
+    """
+    texts = []
+    for fn in os.listdir(file_path):
+        texts.append(json_to_text(file=f"{file_path}{fn}"))
+    return texts
 
 
 def disambiguate_vm_morph(text):
@@ -57,7 +71,7 @@ def display_example(idx: int, sentences_words: list, conxs_ids: list):
         print(" ".join([word.text for word in ex if word.id in sorted_conx_ids]))
         print(" ".join([word.text for word in ex if word.id == head_member_id]))
         print()
-        
+
 
 def get_subtree(stanza_word, subtree=None):
     """
