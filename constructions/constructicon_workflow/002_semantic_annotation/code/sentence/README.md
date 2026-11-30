@@ -4,7 +4,7 @@ This project contains the October 2026 experiments on semantic annotation of Est
 
 - [Classifier scripts](LLM_API/) are grouped into three experiments. Test 1 classifies complement lemmas for the state reading. Test 2 compares input representations for state classification. Test 3 uses definitions to classify state and ownership. The prompts are embedded in the scripts.
 - [Test data](LLM_API/test_data/) contains the 1,000-example sample, the source workbook, and the text inputs prepared for the classifiers.
-- [Model outputs](results/reference_corpus_data/be_verb_experiment_1000/model_annotations/) contains the original model responses in the katse1, katse2, and katse3 folders. The katse3 folder also contains the intermediate NO lists.
+- [Results](results/) links to the saved model responses and intermediate files for all three experiments.
 
 ## Run a sentence query
 
