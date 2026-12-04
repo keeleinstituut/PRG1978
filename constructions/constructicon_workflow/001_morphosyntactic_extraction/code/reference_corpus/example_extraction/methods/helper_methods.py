@@ -2,20 +2,41 @@
 
 
 import os
+
 from estnltk_core.converters.json_importer import json_to_text
 from estnltk.taggers import VabamorfDisambiguator
 
 from methods.tagmap import TAG_MAP
 
 
-def read_texts_from_json(file_path: str) -> list:
+def read_txt_to_list(filename: str) -> list[str]:
+    """
+    Reads and returns txt-file lines as list of strings.
+    """
+    with open(filename, "r", encoding="utf-8") as f:
+        return [line.strip() for line in f]
+
+
+def read_texts_from_json(file_path: str, n_files=None) -> list:
     """
     Read and convert all json files in folder to EstNLTK Text-objects.
     """
     texts = []
     for fn in os.listdir(file_path):
+        if n_files:
+            if len(texts) == n_files:
+                break
         texts.append(json_to_text(file=f"{file_path}{fn}"))
     return texts
+
+
+def get_filtered_list(list1: list, list2: list) -> list:
+    """
+    Finds and returns elements in the first list that are present in the second list. Keeps duplicates.
+    """
+    set2 = set(list2)
+    
+    return [x for x in list1 if x in set2]
 
 
 def disambiguate_vm_morph(text):
@@ -27,42 +48,65 @@ def disambiguate_vm_morph(text):
     return vabamorf_disambiguator.retag(text)
 
 
-def get_conx_head(sentence_words: list, conx_ids: list, conx_headids: list):
+def get_conx_head(sentence_words: list, match: dict):
     """
-    Finding and returning head of construction example.
+    Finding and returning head member of construction example.
     """
-    conx_head_id = None
+    sorted_conx_ids = sorted([word.id for name, word in match.items()])
+    sorted_conx_headids = [word.head for word in sentence_words if word.id in sorted_conx_ids]
+    head_id = [i for i, conx_id in enumerate(sorted_conx_headids) if conx_id not in sorted_conx_ids][0]
+    head_member_id = sorted_conx_ids[head_id]
 
-    for idx, headid in enumerate(conx_headids):
-        if headid not in conx_ids:
-            conx_head_id = conx_ids[idx]
-
-    if conx_head_id:
+    if head_member_id:
         for stanza_word in sentence_words:
-            if stanza_word.id == conx_head_id:
+            if stanza_word.id == head_member_id:
                 return stanza_word
-    else:
-        return None
+    return None
+
+
+def get_lowercase(match: dict, member_name: str):
+    """
+    In case of member word's lemma being in lowercase, returns member word's form in lowercase.
+    Otherwise returns member word's form.
+    """
+    if match[member_name].lemma == match[member_name].lemma.lower():
+        return match[member_name].text.lower()
+    return match[member_name].text
     
+
+def get_conx_member(match: dict, member_name: str):
+    """
+    Finds and returns specified member from construction example match.
+    """
+    return match[member_name]
+    
+
+def get_ekilex_form(stanza_word):
+    """
+    Converting Vabamorf form tag to EKILEX form tag.
+    """
+    return TAG_MAP[stanza_word.morph_analysis.form[0]]
+
 
 def get_form_code(stanza_word):
     """
     Converting Vabamorf tags to EKILEX tags and returning stanza word as a form code.
     """
-    lemma_part = "|".join(stanza_word.morph_analysis.lemma)
-    form_part = "|".join([TAG_MAP[form] for form in stanza_word.morph_analysis.form])
-    pos_part = "|".join(stanza_word.morph_analysis.partofspeech)
+    lemma_part = stanza_word.morph_analysis.lemma[0]
+    #form_part = TAG_MAP[stanza_word.morph_analysis.form[0]]
+    form_part = get_ekilex_form(stanza_word)
+    pos_part = stanza_word.morph_analysis.partofspeech[0]
 
     return lemma_part+"_"+form_part+"_"+pos_part
 
 
-def display_example(idx: int, sentences_words: list, conxs_ids: list):
+def display_example(idx: int, sentences_words: list, matches: list):
     """
     Displaying by index an example sentence, the construction example and construction example's head member.
     """
-    for conx_ids in conxs_ids[idx]:
+    for match in matches[idx]:
         ex = sentences_words[idx]
-        sorted_conx_ids = sorted(conx_ids)
+        sorted_conx_ids = sorted([word.id for name, word in match.items()])
         sorted_conx_headids = [word.head for word in ex if word.id in sorted_conx_ids]
         head_id = [i for i, conx_id in enumerate(sorted_conx_headids) if conx_id not in sorted_conx_ids][0]
         head_member_id = sorted_conx_ids[head_id]
@@ -88,4 +132,21 @@ def get_subtree(stanza_word, subtree=None):
         get_subtree(child, subtree)
 
     return subtree
+
+
+def get_subtree_left_position(stanza_word, other_match_members: list, subtree=None):
+    """
+    Finding all left-position-children of given stanza word from syntax tree recursively. Returns given stanza word and all it's children as a list
+    """
+    if subtree is None:
+        subtree = []
+
+    subtree.append(stanza_word)
     
+    children = stanza_word.children
+
+    for child in children:
+        if child not in other_match_members and child.id < stanza_word.id:
+            get_subtree(child, subtree)
+
+    return subtree
