@@ -3,6 +3,7 @@
 This project contains the October 2026 experiments on semantic annotation of Estonian be-verb constructions. The experiments test state and ownership readings using inputs at the lemma, phrase, and sentence levels.
 
 - [Classifier scripts](LLM_API/) are grouped into three experiments. Test 1 classifies complement lemmas for the state reading. Test 2 compares input representations for state classification. Test 3 uses definitions to classify state and ownership. The prompts are embedded in the scripts.
+- [Prompts](prompts/README.md) contains the Estonian originals and their English translations.
 - [Test data](LLM_API/test_data/) contains the 1,000-example sample, the source workbook, and the text inputs prepared for the classifiers.
 - [Results](results/) links to the saved model responses and intermediate files for all three experiments.
 

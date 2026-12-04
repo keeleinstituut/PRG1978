@@ -405,7 +405,7 @@ def main():
         "--input_txt", "--input_csv",
         dest="input_txt",
         required=True,
-        help="UTF-8 CSV with instance_form and sentence columns, such as either katse_3_3_NO.txt file"
+        help="UTF-8 CSV with instance_form and sentence columns, such as either test_3_3_NO.txt file"
     )
 
     parser.add_argument(

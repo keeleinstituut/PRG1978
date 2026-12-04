@@ -397,7 +397,7 @@ def main():
         "--input_txt", "--input_file",
         dest="input_txt",
         required=True,
-        help="Required UTF-8 text file, one instance_form per line, no header; e.g. openai_gpt-5.5_katse_3_2_NO.txt or google_gemma-4-31b-it_katse_3_2_NO.txt"
+        help="Required UTF-8 text file, one instance_form per line, no header; e.g. openai_gpt-5.5_test_3_2_NO.txt or google_gemma-4-31b-it_test_3_2_NO.txt"
     )
 
     parser.add_argument(
